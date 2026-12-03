@@ -7,11 +7,7 @@ export default function PhotoGrid({
   onPhotoClick,
 }) {
   return (
-    <div
-      className={`hide-scrollbar absolute inset-x-0 top-0 overflow-y-auto overscroll-contain bg-black ${
-        selecting ? 'bottom-[52px]' : 'bottom-0'
-      }`}
-    >
+    <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-black">
       <div className="grid grid-cols-3 gap-0">
         {photos.map((photo) => {
           const isSelected = selectedIds.has(photo.id)
@@ -23,14 +19,15 @@ export default function PhotoGrid({
                 isSelected ? 'z-[1] ring-2 ring-inset ring-[#007aff]' : ''
               }`}
               type="button"
-              aria-label={`${isSelected ? 'Deselect' : 'Select'} ${photo.label}`}
+              disabled={!selecting}
+              aria-label={`${isSelected ? 'Deselect' : 'Select'} ${photo.filename}`}
               aria-pressed={selecting ? isSelected : undefined}
               onClick={() => onPhotoClick(photo.id)}
             >
               <img
                 className="absolute inset-0 size-full object-cover"
-                src={photo.src}
-                alt={photo.label}
+                src={photo.thumbnail_url}
+                alt={photo.filename}
                 loading="lazy"
                 draggable="false"
               />

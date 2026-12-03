@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 .venv
+backend/.models/
 __pycache__
 *.db
 uploads/

@@ -1,18 +1,23 @@
 import { Check, ChevronDown, Info, RotateCcw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { reviewTargets } from '../lib/analysisData.js'
 import ReviewReason from './ReviewReason.jsx'
 import ReviewScoreMeter from './ReviewScoreMeter.jsx'
 
 const SWIPE_THRESHOLD = 100
 const DECISION_ANIMATION_MS = 500
+const scoreLabels = { sharpness: 'Sharpness', exposure: 'Exposure', quality: 'Quality', deleteScore: 'Cleanup score' }
 
 export default function SwipeReview({
   photos,
   totalPhotos,
   canUndo,
+  summary,
+  threshold,
+  pending,
+  error,
   onDecision,
   onUndo,
+  onConfirm,
   onClose,
 }) {
   const [dragX, setDragX] = useState(0)
@@ -22,57 +27,58 @@ export default function SwipeReview({
   const pointerStart = useRef(null)
   const ignoreNextClick = useRef(false)
   const decisionTimer = useRef(null)
-  const decisionCompleted = useRef(false)
+  const cardShownAt = useRef(0)
+  const openedWhy = useRef(false)
+  const reviewSection = useRef(null)
 
   const photo = photos[0]
   function getScoreMetric(key) {
-    const target = reviewTargets[key]
     const value = photo?.metrics[key]
-    if (target === undefined || value === undefined) return null
+    if (value === undefined) return null
 
     return {
       key,
-      label: key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase()),
+      label: scoreLabels[key],
       value,
-      target,
+      target: key === 'deleteScore' ? threshold : undefined,
     }
   }
   const completedCount = totalPhotos - photos.length
   const progress = totalPhotos > 0 ? completedCount / totalPhotos : 1
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(decisionTimer.current)
-    },
-    [],
-  )
+  useEffect(() => {
+    cardShownAt.current = performance.now()
+    reviewSection.current.focus()
+    return () => window.clearTimeout(decisionTimer.current)
+  }, [])
 
-  function completeDecision(action) {
-    if (decisionCompleted.current || !photo) return
-
-    decisionCompleted.current = true
-    window.clearTimeout(decisionTimer.current)
+  async function completeDecision(body) {
+    await onDecision(body)
     setDecision(null)
     setDragX(0)
     setFlipped(false)
     setShowAllScores(false)
-    onDecision(photo.id, action)
   }
 
   function startDecision(action) {
-    if (decision) return
+    if (!photo || decision || pending) return
 
-    decisionCompleted.current = false
     setDecision(action)
     window.clearTimeout(decisionTimer.current)
+    const body = {
+      photo_id: photo.id,
+      action,
+      opened_why: openedWhy.current,
+      ms_to_decide: Math.min(86_400_000, Math.round(performance.now() - cardShownAt.current)),
+    }
     decisionTimer.current = window.setTimeout(
-      () => completeDecision(action),
+      () => completeDecision(body),
       DECISION_ANIMATION_MS + 20,
     )
   }
 
   function startDrag(event) {
-    if (decision || (event.pointerType === 'mouse' && event.button !== 0)) return
+    if (decision || pending || flipped || (event.pointerType === 'mouse' && event.button !== 0)) return
 
     pointerStart.current = {
       x: event.clientX,
@@ -117,7 +123,13 @@ export default function SwipeReview({
       return
     }
 
-    setFlipped((current) => !current)
+    if (!flipped) openedWhy.current = true
+    setFlipped(!flipped)
+  }
+
+  function openAllScores() {
+    openedWhy.current = true
+    setShowAllScores(true)
   }
 
   function handleCardKeyDown(event) {
@@ -136,12 +148,20 @@ export default function SwipeReview({
     <section
       className="absolute inset-0 z-20 flex flex-col items-center bg-[#111113] px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-[112px] text-white"
       aria-label="Swipe to review photos"
+      tabIndex={-1}
+      ref={reviewSection}
+      onKeyDown={(event) => {
+        if (showAllScores || flipped || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+        event.preventDefault()
+        startDecision(event.key === 'ArrowLeft' ? 'delete' : 'keep')
+      }}
     >
       <header className="absolute inset-x-0 top-0 z-10 flex h-[68px] items-center justify-between border-b border-white/10 bg-[#1c1c1e]/95 px-5 pt-1 backdrop-blur">
         <button
           className="grid size-9 place-items-center rounded-full bg-white/10 text-white focus-visible:outline-2 focus-visible:outline-[#66aaff]"
           type="button"
           aria-label="Exit photo review"
+          disabled={Boolean(decision || pending)}
           onClick={onClose}
         >
           <X size={20} aria-hidden="true" />
@@ -181,6 +201,7 @@ export default function SwipeReview({
               <Info size={13} aria-hidden="true" />
               Tap the photo to see why it was flagged
             </p>
+            {photo.borderline && <p className="mb-0 mt-1 text-[12px] text-amber-300">Borderline suggestion · review carefully</p>}
           </div>
           <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center">
             <div
@@ -276,7 +297,7 @@ export default function SwipeReview({
                   </h2>
                   <div className="mb-2 flex flex-col gap-2">
                     {photo.reasonDetails.map(({ scoreKeys = [], ...reason }) => (
-                      <ReviewReason key={reason.label} {...reason}>
+                      <ReviewReason key={reason.code} {...reason}>
                         {!showAllScores &&
                           scoreKeys
                             .map(getScoreMetric)
@@ -322,7 +343,7 @@ export default function SwipeReview({
                   className="flex shrink-0 items-center gap-1 border-0 bg-transparent p-0 text-[10px] font-medium text-white/60 focus-visible:outline-2 focus-visible:outline-[#82b9ff]"
                   type="button"
                   aria-expanded={showAllScores}
-                  onClick={() => setShowAllScores((current) => !current)}
+                  onClick={openAllScores}
                 >
                   <ChevronDown
                     className={`transition-transform ${
@@ -334,6 +355,12 @@ export default function SwipeReview({
                   All scores
                 </button>
               </div>
+              {photo.keeper && (
+                <div className="flex shrink-0 items-center gap-2 pb-1 text-[12px] text-white/65">
+                  <img className="size-9 rounded-md object-cover" src={photo.keeper.thumbnail_url} alt="" />
+                  <span className="min-w-0 truncate">Cluster winner · {photo.keeper.filename}</span>
+                </div>
+              )}
               </div>
           </div>
           {showAllScores && (
@@ -368,7 +395,7 @@ export default function SwipeReview({
               </button>
             </header>
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-              {Object.keys(reviewTargets)
+              {Object.keys(scoreLabels)
                 .map(getScoreMetric)
                 .filter(Boolean)
                 .map((metric) => (
@@ -386,7 +413,7 @@ export default function SwipeReview({
                 className="grid size-14 place-items-center rounded-full bg-[#242427] text-red-400 shadow-md transition-transform enabled:hover:scale-105 focus-visible:outline-2 focus-visible:outline-red-400"
                 type="button"
                 aria-label={`Delete ${photo.label}`}
-                disabled={Boolean(decision)}
+                disabled={Boolean(decision || pending)}
                 onClick={() => choose('delete')}
               >
                 <Trash2 size={23} aria-hidden="true" />
@@ -395,7 +422,7 @@ export default function SwipeReview({
                 className="grid size-12 place-items-center rounded-full bg-white/10 text-white/80 shadow-md transition-transform enabled:hover:scale-105 focus-visible:outline-2 focus-visible:outline-white disabled:text-white/30"
                 type="button"
                 aria-label="Undo last decision"
-                disabled={!canUndo || Boolean(decision)}
+                disabled={!canUndo || Boolean(decision || pending)}
                 onClick={onUndo}
               >
                 <RotateCcw size={19} aria-hidden="true" />
@@ -404,14 +431,14 @@ export default function SwipeReview({
                 className="grid size-14 place-items-center rounded-full bg-[#242427] text-green-400 shadow-md transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-green-400"
                 type="button"
                 aria-label={`Keep ${photo.label}`}
-                disabled={Boolean(decision)}
+                disabled={Boolean(decision || pending)}
                 onClick={() => choose('keep')}
               >
                 <Check size={25} aria-hidden="true" />
               </button>
           </div>
           <p className="mb-0 mt-3 shrink-0 text-center text-[11px] leading-4 text-white/45">
-            Deleted photos can be recovered in Recently Deleted for 30 days.
+            Photos stay in your library until you confirm.
           </p>
         </>
       ) : (
@@ -423,14 +450,26 @@ export default function SwipeReview({
             Review complete
           </h2>
           <p className="mb-0 mt-2 max-w-[260px] text-[14px] leading-5 text-white/60">
-            You reviewed all {totalPhotos}{' '}
-            {totalPhotos === 1 ? 'photo' : 'photos'} flagged for review.
+            {summary.keep_count} to keep · {summary.delete_count} to move to Recently Deleted
           </p>
+          {summary.delete_count > 0 && (
+            <p className="mb-0 mt-2 text-[12px] text-white/60">
+              {new Intl.NumberFormat(undefined, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1 }).format(summary.selected_file_bytes / 1000)} in selected files
+            </p>
+          )}
           <button
-            className="mt-7 flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-medium text-white transition-colors enabled:hover:bg-white/15 disabled:text-white/30"
+            className="mt-6 rounded-full bg-[#007aff] px-5 py-3 text-[14px] font-semibold text-white disabled:opacity-45"
+            type="button"
+            disabled={Boolean(pending)}
+            onClick={onConfirm}
+          >
+            {summary.delete_count ? 'Confirm move to Recently Deleted' : 'Finish review'}
+          </button>
+          <button
+            className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-medium text-white transition-colors enabled:hover:bg-white/15 disabled:text-white/30"
             type="button"
             aria-label="Undo last decision"
-            disabled={!canUndo}
+            disabled={!canUndo || Boolean(pending)}
             onClick={onUndo}
           >
             <RotateCcw size={17} aria-hidden="true" />
@@ -438,6 +477,7 @@ export default function SwipeReview({
           </button>
         </div>
       )}
+      {(pending || error) && <p className="mb-0 mt-2 text-center text-[12px] text-white/80" role={error ? 'alert' : 'status'}>{error || pending}</p>}
     </section>
   )
 }

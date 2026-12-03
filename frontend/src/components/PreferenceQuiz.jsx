@@ -3,48 +3,46 @@ import { useState } from 'react'
 
 const questions = [
   {
+    key: 'lighting',
     title: 'Light & mood',
     prompt: 'Which lighting feels more like your favorite photos?',
     options: [
-      { photoId: 'photo-18', label: 'Bright and airy' },
-      { photoId: 'photo-9', label: 'Warm and sunlit' },
-      { photoId: 'photo-10', label: 'Moody and dim' },
-      { photoId: 'photo-2', label: 'Dark and dramatic' },
+      { photoId: 'photo-18', treatment: 'brightness-125', label: 'Bright and airy', value: 'brighter' },
+      { photoId: 'photo-18', treatment: 'brightness-75', label: 'Moody and dim', value: 'darker' },
     ],
   },
   {
+    key: 'sharpness',
     title: 'Sharpness',
     prompt: 'Which look do you prefer?',
     options: [
-      { photoId: 'photo-8', label: 'Crisp and detailed' },
-      { photoId: 'photo-14', label: 'Clean and in focus' },
-      { photoId: 'photo-11', label: 'A little soft' },
-      { photoId: 'photo-28', label: 'Soft and dreamy' },
+      { photoId: 'photo-8', label: 'Crisp and detailed', value: 'crisp' },
+      { photoId: 'photo-8', treatment: 'blur-[1.5px]', label: 'Soft and dreamy', value: 'soft' },
     ],
   },
   {
-    title: 'Composition',
-    prompt: 'Which composition would you choose?',
+    key: 'cleanup',
+    title: 'Cleanup style',
+    prompt: 'How many cleanup suggestions would you like?',
     options: [
-      { photoId: 'photo-6', label: 'Open and spacious' },
-      { photoId: 'photo-16', label: 'Close-up details' },
-      { photoId: 'photo-20', label: 'A wide scene' },
-      { photoId: 'photo-3', label: 'Lots happening' },
+      { label: 'Careful', value: 'careful' },
+      { label: 'Balanced', value: 'balanced' },
+      { label: 'Aggressive', value: 'aggressive' },
     ],
   },
   {
-    title: 'Faces & moments',
-    prompt: 'Which kind of moment do you want to keep?',
+    key: 'duplicates',
+    title: 'Similar shots',
+    prompt: 'How many similar shots would you usually keep?',
     options: [
-      { photoId: 'photo-3', label: 'A laughing candid, even if soft' },
-      { photoId: 'photo-8', label: 'Sharp and posed' },
-      { photoId: 'photo-12', label: 'A natural in-between moment' },
-      { photoId: 'photo-17', label: 'A polished portrait' },
+      { label: 'Keep the best', value: 'best_only' },
+      { label: 'Keep the top two', value: 'top_two' },
+      { label: 'Keep all', value: 'keep_all' },
     ],
   },
 ]
 
-export default function PreferenceQuiz({ photos, onClose }) {
+export default function PreferenceQuiz({ photos, onClose, onSave, pending, error }) {
   const [step, setStep] = useState(-1)
   const [answers, setAnswers] = useState({})
   const currentQuestion = questions[step]
@@ -54,8 +52,8 @@ export default function PreferenceQuiz({ photos, onClose }) {
   const progress =
     Math.min(step + 1, questions.length) / questions.length
 
-  function chooseOption(optionIndex) {
-    setAnswers((current) => ({ ...current, [step]: optionIndex }))
+  function chooseOption(value) {
+    setAnswers((current) => ({ ...current, [currentQuestion.key]: value }))
   }
 
   function goForward() {
@@ -65,11 +63,11 @@ export default function PreferenceQuiz({ photos, onClose }) {
     }
 
     if (onThanks) {
-      onClose()
+      onSave(answers)
       return
     }
 
-    if (answers[step] === undefined) return
+    if (answers[currentQuestion.key] === undefined) return
     setStep((current) => current + 1)
   }
 
@@ -110,6 +108,7 @@ export default function PreferenceQuiz({ photos, onClose }) {
             className="ml-4 flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#82b9ff]"
             type="button"
             onClick={onClose}
+            disabled={pending}
           >
             Skip
             <X size={14} aria-hidden="true" />
@@ -161,13 +160,13 @@ export default function PreferenceQuiz({ photos, onClose }) {
                 {currentQuestion.prompt}
               </p>
               <div className="grid grid-cols-2 gap-3">
-                {currentQuestion.options.map((option, index) => {
+                {currentQuestion.options.map((option) => {
                   const photo = photoById.get(option.photoId)
-                  const selected = answers[step] === index
+                  const selected = answers[currentQuestion.key] === option.value
 
                   return (
                     <button
-                      className={`group relative aspect-[4/3] overflow-hidden rounded-xl border-2 bg-[#29292d] p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82b9ff] ${
+                      className={`group relative overflow-hidden rounded-xl border-2 bg-[#29292d] p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82b9ff] ${photo ? 'aspect-[4/3]' : 'min-h-16'} ${
                         selected
                           ? 'border-[#82b9ff] ring-2 ring-[#82b9ff]/35'
                           : 'border-transparent'
@@ -175,15 +174,17 @@ export default function PreferenceQuiz({ photos, onClose }) {
                       type="button"
                       key={option.label}
                       aria-pressed={selected}
-                      onClick={() => chooseOption(index)}
+                      onClick={() => chooseOption(option.value)}
                     >
-                      <img
-                        className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        src={photo?.src}
-                        alt=""
-                        draggable="false"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-2.5 pb-2 pt-7 text-[11px] font-medium leading-4 text-white">
+                      {photo && (
+                        <img
+                          className={`absolute inset-0 size-full object-cover ${option.treatment ?? ''}`}
+                          src={photo.src}
+                          alt=""
+                          draggable="false"
+                        />
+                      )}
+                      <span className={`text-[12px] font-medium text-white ${photo ? 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-2.5 pb-2 pt-7' : 'block px-3 py-2'}`}>
                         {option.label}
                       </span>
                       {selected && (
@@ -199,11 +200,12 @@ export default function PreferenceQuiz({ photos, onClose }) {
           )}
         </div>
 
+        {error && <p role="alert" className="px-5 text-[13px] text-red-300">{error}</p>}
         <footer className="flex shrink-0 items-center justify-between border-t border-white/10 px-5 py-4">
           <button
             className="flex h-10 items-center gap-1 rounded-full px-3 text-[12px] font-medium text-white/65 transition-colors hover:bg-white/10 disabled:invisible"
             type="button"
-            disabled={onWelcome}
+            disabled={onWelcome || pending}
             onClick={() => setStep((current) => Math.max(-1, current - 1))}
           >
             <ArrowLeft size={15} aria-hidden="true" />
@@ -212,10 +214,10 @@ export default function PreferenceQuiz({ photos, onClose }) {
           <button
             className="flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold text-[#171719] transition-colors hover:bg-white/85 disabled:cursor-not-allowed disabled:opacity-35"
             type="button"
-            disabled={!onWelcome && !onThanks && answers[step] === undefined}
+            disabled={pending || (!onWelcome && !onThanks && answers[currentQuestion.key] === undefined)}
             onClick={goForward}
           >
-            {onWelcome ? 'Get started' : onThanks ? 'Done' : 'Next'}
+            {onWelcome ? 'Get started' : onThanks ? (pending ? 'Saving…' : 'Done') : 'Next'}
             {!onThanks && <ArrowRight size={15} aria-hidden="true" />}
           </button>
         </footer>
