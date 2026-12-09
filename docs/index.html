@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f2f7fc">
+    <meta name="theme-color" content="#f5f5f7">
     <meta name="description" content="Photo Bomb is an explainable, user-controlled photo cleanup prototype shaped by interviews and iterative design.">
     <title>Photo Bomb — Keep the moments, lose the clutter</title>
     <style>
       :root {
         color-scheme: light;
-        --ink: #17243b;
-        --muted: #586981;
-        --paper: #f2f7fc;
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --paper: #f5f5f7;
         --card: #ffffff;
-        --line: #d6e1ef;
-        --blue: #285d9b;
-        --ice: #c9e6ff;
-        --sky: #69a9e8;
+        --line: #d2d2d7;
+        --blue: #0071e3;
+        --ice: #eaf3fc;
+        --sky: #758ba3;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
@@ -56,7 +56,7 @@
         place-items: center;
         border-radius: 11px;
         background: var(--blue);
-        color: var(--ice);
+        color: white;
         font-size: 1.1rem;
       }
       .nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1.15rem; }
@@ -98,9 +98,9 @@
         overflow: hidden;
         border-radius: 32px;
         background:
-          radial-gradient(ellipse at 68% 28%, #d2eaff 0 5%, transparent 28%),
-          linear-gradient(145deg, #8fc1eb 0%, #356fae 48%, #172f54 100%);
-        box-shadow: 0 24px 64px #203d6424;
+          radial-gradient(ellipse at 68% 28%, #e8edf2 0 5%, transparent 28%),
+          linear-gradient(145deg, #c5d1dc 0%, #74899d 48%, #35495c 100%);
+        box-shadow: 0 24px 64px #26334220;
       }
       .hero-art::before, .hero-art::after { position: absolute; content: ""; }
       .hero-art::before {
@@ -110,7 +110,7 @@
         height: 80%;
         transform: rotate(-17deg);
         border-radius: 50% 50% 0 0;
-        background: #1d3e6c;
+        background: #35495c;
       }
       .hero-art::after {
         top: 20%;
@@ -120,8 +120,8 @@
         transform: rotate(12deg);
         border: 2px solid #ffffff8c;
         border-radius: 180px 180px 18px 18px;
-        background: linear-gradient(140deg, #c7e4ff55, #ffffff08);
-        box-shadow: 0 14px 40px #10274645;
+        background: linear-gradient(140deg, #e1eaf255, #ffffff08);
+        box-shadow: 0 14px 40px #27344235;
       }
       .hero-sticker {
         position: absolute;
@@ -137,7 +137,7 @@
         font-size: 0.83rem;
         font-weight: 800;
         line-height: 1.4;
-        box-shadow: 0 10px 24px #172b4640;
+        box-shadow: 0 10px 24px #17212b26;
       }
       .hero-sticker span { display: block; margin-bottom: 0.2rem; color: var(--blue); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
       .section { padding: 4.5rem 0; border-top: 1px solid var(--line); }
@@ -161,9 +161,9 @@
       .research-note, .placeholder-note {
         border-left: 4px solid var(--sky);
         border-radius: 0 14px 14px 0;
-        background: #e6f0fb;
+        background: #eef3f8;
         padding: 1rem 1.1rem;
-        color: #334d6b;
+        color: #3e4b59;
         line-height: 1.6;
       }
       .research-note { margin-top: 1rem; }
@@ -172,12 +172,12 @@
       .goal-card p { margin-top: 0.4rem; }
       figure { margin: 0; }
       .figure-card { overflow: hidden; padding: 0; }
-      .figure-card img { width: 100%; height: auto; background: #e5eef8; }
+      .figure-card img { width: 100%; height: auto; background: #eef0f3; }
       figcaption { padding: 1rem 1.2rem 1.2rem; color: var(--muted); font-size: 0.87rem; line-height: 1.55; }
       figcaption strong { color: var(--ink); }
       .figure-card.wide img { max-height: 470px; object-fit: contain; }
       .prototype-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-      .prototype-legend div { border-radius: 14px; background: #e4edf7; padding: 0.9rem; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
+      .prototype-legend div { border-radius: 14px; background: #f0f0f2; padding: 0.9rem; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
       .prototype-legend b { display: block; margin-bottom: 0.25rem; color: var(--ink); }
       .step-list { display: grid; gap: 0.8rem; counter-reset: step; }
       .step {
@@ -208,11 +208,11 @@
         display: grid;
         min-height: 280px;
         place-items: center;
-        border: 2px dashed #94a9c2;
+        border: 2px dashed #b6b6bc;
         border-radius: 24px;
         background:
-          linear-gradient(#f2f7fcee, #f2f7fcee),
-          repeating-linear-gradient(135deg, #dce8f5 0 12px, #f7faff 12px 24px);
+          linear-gradient(#f5f5f7ee, #f5f5f7ee),
+          repeating-linear-gradient(135deg, #e7e7e9 0 12px, #fafafa 12px 24px);
         padding: 2rem;
         text-align: center;
       }
@@ -232,7 +232,7 @@
       .tag {
         display: inline-flex;
         width: fit-content;
-        border: 1px solid #aebfd3;
+        border: 1px solid #c7c7cc;
         border-radius: 999px;
         padding: 0.3rem 0.65rem;
         color: var(--blue);
@@ -242,11 +242,11 @@
         text-transform: uppercase;
       }
       .placeholder-card { border-style: dashed; }
-      .placeholder-card .tag { margin-bottom: 1rem; border-color: #87add4; color: #285d9b; }
+      .placeholder-card .tag { margin-bottom: 1rem; border-color: #b7c8da; color: #315d8a; }
       .placeholder-card p + p { margin-top: 0.75rem; }
-      .limitation { background: var(--blue); color: white; }
-      .limitation h3 { color: white; }
-      .limitation p { color: #e0edfb; }
+      .limitation { background: #eef3f8; color: var(--ink); }
+      .limitation h3 { color: var(--ink); }
+      .limitation p { color: var(--muted); }
       .footer {
         border-top: 1px solid var(--line);
         padding: 2rem 0 3rem;
@@ -257,7 +257,7 @@
       .footer strong { color: var(--ink); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.7rem; }
       .footer a { color: var(--blue); font-weight: 750; }
-      :focus-visible { outline: 3px solid #4d94d6; outline-offset: 3px; }
+      :focus-visible { outline: 3px solid #0071e3; outline-offset: 3px; }
 
       @media (max-width: 760px) {
         .hero { grid-template-columns: 1fr; padding-top: 4rem; }
@@ -479,7 +479,7 @@
             </article>
           </div>
           <aside class="card limitation">
-            <span class="goal-number" style="color: var(--ice)">Prototype boundaries</span>
+            <span class="goal-number" style="color: var(--blue)">Prototype boundaries</span>
             <h3>This is a local web prototype</h3>
             <p>It analyzes demo photos or photos a user uploads. It does not connect to a device’s photo library or alter the originals. Deletion is simulated within Photo Bomb’s own stored copies and is confirmed by the user.</p>
             <p style="margin-top: 1rem">The chosen B concept appears for exact duplicates as an expand control and suggested-keep photo modal. The prototype does not provide a persistent side-by-side comparison mode.</p>
