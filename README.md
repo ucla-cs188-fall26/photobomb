@@ -98,6 +98,10 @@ Vite forwards `/api` requests to `http://127.0.0.1:8000`. Set `PHOTO_BOMB_API_TA
 | Image analysis | OpenCV, NumPy, Pillow, pillow-heif |
 | Storage | SQLite |
 
+## Final submission
+
+The final system submission is on branch `main`, commit `30c7b0d37a4f2b0e43655a5d8ad55a998129c107`.
+
 ## Team
 
 Sydney Vo
