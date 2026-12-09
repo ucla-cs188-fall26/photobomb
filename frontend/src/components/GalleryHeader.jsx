@@ -4,6 +4,7 @@ export default function GalleryHeader({
   photosCount,
   analyzing,
   canReview,
+  hasResults,
   reviewCount,
   selectedCount,
   selecting,
@@ -12,9 +13,11 @@ export default function GalleryHeader({
   onSelectModeToggle,
 }) {
   const reviewing = canReview && !selecting
+  const resultsAvailable = hasResults && !selecting
   let label = 'AI Optimize'
   if (analyzing) label = 'Analyzing photos'
   else if (reviewing) label = reviewCount ? `Review ${reviewCount} ${reviewCount === 1 ? 'photo' : 'photos'}` : 'Finish review'
+  else if (resultsAvailable) label = 'View picks'
 
   return (
     <header className="relative z-10 flex h-[76px] shrink-0 items-center justify-between border-b border-white/10 bg-[#171719] px-5 text-white">
@@ -24,11 +27,11 @@ export default function GalleryHeader({
       </div>
       <div className="flex items-center gap-2">
         <button
-          className={`grid size-9 place-items-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${reviewing ? 'bg-green-600' : 'bg-[#007aff]'}`}
+          className={`grid size-9 place-items-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${reviewing || resultsAvailable ? 'bg-green-600' : 'bg-[#007aff]'}`}
           type="button"
           aria-label={label}
           title={label}
-          disabled={disabled || (selectedCount === 0 && !reviewing)}
+          disabled={disabled || (selectedCount === 0 && !reviewing && !resultsAvailable)}
           onClick={onOptimizerClick}
         >
           {analyzing ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}

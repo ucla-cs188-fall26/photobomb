@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Info, RotateCcw, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Expand, Info, RotateCcw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import ReviewReason from './ReviewReason.jsx'
 import ReviewScoreMeter from './ReviewScoreMeter.jsx'
@@ -24,6 +24,7 @@ export default function SwipeReview({
   const [decision, setDecision] = useState(null)
   const [flipped, setFlipped] = useState(false)
   const [showAllScores, setShowAllScores] = useState(false)
+  const [suggestedKeep, setSuggestedKeep] = useState(null)
   const pointerStart = useRef(null)
   const ignoreNextClick = useRef(false)
   const decisionTimer = useRef(null)
@@ -324,19 +325,35 @@ export default function SwipeReview({
                       Tap to flip back to photo
                     </span>
                   ) : (
-                    photo.reasonDetails.map(({ label, detail }) => (
-                      <span
-                        className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-1 text-[12px] font-semibold text-white/85"
-                        key={label}
-                      >
-                        {label}
-                        {detail && label !== 'Near-duplicate' && (
-                          <span className="text-[9px] font-normal text-white/55">
-                            {detail}
+                    photo.reasonDetails.map(({ label, detail }) => {
+                      const hasSuggestedKeep = label === 'Exact duplicate' && photo.keeper
+                      return (
+                        <span
+                          className="flex items-center gap-1 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-1 text-[12px] font-semibold text-white/85"
+                          key={label}
+                        >
+                          <span className="flex flex-col">
+                            {label}
+                            {detail && label !== 'Near-duplicate' && (
+                              <span className="text-[9px] font-normal text-white/55">
+                                {detail}
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                    ))
+                          {hasSuggestedKeep && (
+                            <button
+                              className="grid size-6 shrink-0 place-items-center rounded-full text-white/70 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-[#82b9ff]"
+                              type="button"
+                              aria-label={`View suggested keep photo ${photo.keeper.filename}`}
+                              title="View suggested keep photo"
+                              onClick={() => setSuggestedKeep(photo.keeper)}
+                            >
+                              <Expand size={14} aria-hidden="true" />
+                            </button>
+                          )}
+                        </span>
+                      )
+                    })
                   )}
                 </div>
                 <button
@@ -355,31 +372,20 @@ export default function SwipeReview({
                   All scores
                 </button>
               </div>
-              {photo.keeper && (
-                <div className="flex shrink-0 items-center gap-2 pb-1 text-[12px] text-white/65">
-                  <img className="size-9 rounded-md object-cover" src={photo.keeper.thumbnail_url} alt="" />
-                  <span className="min-w-0 truncate">Cluster winner · {photo.keeper.filename}</span>
-                </div>
-              )}
               </div>
           </div>
           {showAllScores && (
-            <button
-              className="absolute inset-0 z-20 border-0 bg-black/35 p-0 backdrop-blur-xs"
-              type="button"
-              aria-label="Close all scores"
-              onClick={() => setShowAllScores(false)}
-            />
-          )}
-          <section
-            className={`absolute inset-x-0 bottom-0 top-1/2 z-30 flex flex-col overflow-hidden rounded-t-2xl border-t border-white/15 bg-[#202023] shadow-[0_-12px_36px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
-              showAllScores
-                ? 'translate-y-0'
-                : 'pointer-events-none translate-y-full'
-            }`}
-            aria-label="All scores"
-            aria-hidden={!showAllScores}
-          >
+            <>
+              <button
+                className="absolute inset-0 z-20 border-0 bg-black/35 p-0 backdrop-blur-xs"
+                type="button"
+                aria-label="Close all scores"
+                onClick={() => setShowAllScores(false)}
+              />
+              <section
+                className="absolute inset-x-0 bottom-0 top-1/2 z-30 flex flex-col overflow-hidden rounded-t-2xl border-t border-white/15 bg-[#202023] shadow-[0_-12px_36px_rgba(0,0,0,0.45)]"
+                aria-label="All scores"
+              >
             <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
               <h2 className="m-0 text-[15px] font-semibold text-white">
                 All scores
@@ -407,7 +413,9 @@ export default function SwipeReview({
                   />
                 ))}
             </div>
-          </section>
+              </section>
+            </>
+          )}
           <div className="mt-4 flex shrink-0 items-center justify-center gap-8">
                 <button
                 className="grid size-14 place-items-center rounded-full bg-[#242427] text-red-400 shadow-md transition-transform enabled:hover:scale-105 focus-visible:outline-2 focus-visible:outline-red-400"
@@ -478,6 +486,51 @@ export default function SwipeReview({
         </div>
       )}
       {(pending || error) && <p className="mb-0 mt-2 text-center text-[12px] text-white/80" role={error ? 'alert' : 'status'}>{error || pending}</p>}
+      {suggestedKeep && (
+        <SuggestedKeepDialog photo={suggestedKeep} onClose={() => setSuggestedKeep(null)} />
+      )}
     </section>
+  )
+}
+
+function SuggestedKeepDialog({ photo, onClose }) {
+  const dialogRef = useRef(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Suggested keep photo"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[560px] overflow-hidden rounded-2xl border border-white/15 bg-[#1c1c1f] p-0 text-white shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <header className="flex items-center justify-between gap-3 px-4 py-3">
+        <h2 className="m-0 text-[16px] font-semibold">Suggested keep</h2>
+        <button
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white/80 focus-visible:outline-2 focus-visible:outline-[#82b9ff]"
+          type="button"
+          aria-label="Close suggested keep photo"
+          onClick={onClose}
+        >
+          <X size={17} aria-hidden="true" />
+        </button>
+      </header>
+      <img
+        className="block max-h-[calc(100dvh-6rem)] w-full object-contain"
+        src={photo.image_url}
+        alt={`Suggested keep: ${photo.filename}`}
+      />
+    </dialog>
   )
 }

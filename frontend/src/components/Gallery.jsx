@@ -156,7 +156,7 @@ export default function Gallery({ quizPhotos }) {
 
   function optimize() {
     if (selectedIds.size === 0) {
-      setView('review')
+      if (run) setView(canReview ? 'review' : 'shortlist')
       setError('')
       return
     }
@@ -333,6 +333,7 @@ export default function Gallery({ quizPhotos }) {
         photosCount={library.length}
         analyzing={analyzing}
         canReview={canReview}
+        hasResults={Boolean(run)}
         reviewCount={reviewQueue.length}
         selectedCount={selectedIds.size}
         selecting={selecting}
