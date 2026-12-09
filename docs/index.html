@@ -429,7 +429,7 @@
         </div>
         <figure class="card figure-card wide">
           <img src="assets/cleanup-storyboard.png" alt="Hand-drawn storyboard showing a preference quiz, photo selection, analysis, swipe review, and a completed cleanup summary.">
-          <figcaption><strong>Cleanup storyboard.</strong> The sequence connects preference setup to selection, analysis, card-by-card review, and a completion summary. The storyboard is a design sketch, not a recording of a usability test.</figcaption>
+          <figcaption> The sequence connects preference setup to selection, analysis, card-by-card review, and a completion summary. The storyboard is a design sketch.</figcaption>
         </figure>
       </section>
 
@@ -443,7 +443,7 @@
         </div>
         <figure class="card figure-card wide">
           <img src="assets/parallel-prototypes.jpeg" alt="Side-by-side sketches of three duplicate comparison approaches: text note, expandable suggested-keep thumbnail, and two photos shown together.">
-          <figcaption><strong>Three comparison concepts.</strong> A uses a text note, B offers a small suggested-keep preview that can expand, and C shows both photos simultaneously. The team chose B because the current photo remains the clear subject of the swipe; C risked making it ambiguous which photo the decision applied to.</figcaption>
+          <figcaption><strong>Three comparison concepts.</strong> A uses a text note, B offers a small suggested-keep preview that can expand, and C shows both photos simultaneously. We chose B because the current photo remains the clear subject of the swipe; C risked making it ambiguous which photo the decision applied to.</figcaption>
         </figure>
         <div class="prototype-legend" aria-label="Parallel prototype options">
           <div><b>A · Text note</b>Lowest visual complexity, but asks the user to remember what the other image looks like.</div>
@@ -522,43 +522,34 @@
             <p class="eyebrow">Usability findings & next steps</p>
             <h2 id="testing-title">Test the assumptions.<br>Then improve the flow.</h2>
           </div>
-          <p>The observations below are planning placeholders, not results from completed usability sessions. Replace them with what participants actually did, said, and struggled with.</p>
+          <p>One anonymous participant tried cleaning up a recent trip and then organizing the photos they wanted to keep. This is a single-session finding, not a result we can generalize to all users.</p>
         </div>
-        <div class="placeholder-note">
-          <strong>Draft placeholders — validate before presenting as findings.</strong> These examples are plausible questions to investigate, not observed participant behavior.
-        </div>
-        <div class="grid three" style="margin-top: 1rem">
-          <article class="card placeholder-card">
-            <span class="tag">Placeholder · validate</span>
-            <h3>Finding the next step</h3>
-            <p><strong>Possible observation:</strong> A participant may select photos successfully but pause at the sparkle button because its purpose is not immediately clear.</p>
-            <p><strong>What to record:</strong> Whether they find Analyze without prompting, time to first analysis, and what label or cue they expected.</p>
-          </article>
-          <article class="card placeholder-card">
-            <span class="tag">Placeholder · validate</span>
-            <h3>Understanding a duplicate</h3>
-            <p><strong>Possible observation:</strong> A participant may want to see the suggested keep image before deciding whether to delete the current one.</p>
-            <p><strong>What to record:</strong> Whether they notice the expand icon, open the photo modal, and correctly identify which photo the swipe affects.</p>
-          </article>
-          <article class="card placeholder-card">
-            <span class="tag">Placeholder · validate</span>
-            <h3>Trusting the decision</h3>
-            <p><strong>Possible observation:</strong> Explanations and a final confirmation may help users feel safer, while unfamiliar score labels may need simpler wording.</p>
-            <p><strong>What to record:</strong> Which reasons they inspect, confidence before confirming, and whether they expect device originals to change.</p>
-          </article>
-        </div>
-        <div class="grid three" style="margin-top: 1rem">
+        <div class="grid two" style="margin-top: 1rem">
           <article class="card">
-            <h3>Explore pair mode</h3>
-            <p>Test an explicit two-photo comparison for users who want to inspect a near-duplicate pair directly.</p>
+            <span class="tag">Observed · 1 anonymous participant</span>
+            <h3>Cleanup worked; organizing keepers did not</h3>
+            <p><strong>Task:</strong> Clean up photos from a recent trip, then organize the keepers.</p>
+            <p style="margin-top: 0.75rem"><strong>Observed:</strong> The participant completed the cleanup swipes, then looked for a way to put the kept photos somewhere. After the last card, there was no next step for organizing them.</p>
+            <p style="margin-top: 0.75rem"><strong>Participant:</strong> “Okay, now where do these go?”</p>
+            <p style="margin-top: 0.75rem"><strong>Outcome:</strong> Cleanup completed; organizing the keepers was not possible in the prototype.</p>
           </article>
           <article class="card">
-            <h3>Broaden visual signals</h3>
-            <p>Investigate composition and face-related analysis only with careful user controls and clear explanations.</p>
+            <span class="tag">Design implication</span>
+            <h3>Make room for what happens after cleanup</h3>
+            <p>This session suggests exploring Photo Bomb as a fuller gallery, with albums, favorites, and search, while keeping cleanup as one feature within it.</p>
+            <p style="margin-top: 0.75rem"><strong>Next step:</strong> Prototype a post-review destination for keepers, then test whether people can organize them and understand where those photos are stored.</p>
           </article>
-          <article class="card">
-            <h3>Connect to photo libraries</h3>
-            <p>Explore a real library integration with permission, privacy, and recovery safeguards before changing originals.</p>
+        </div>
+        <div class="grid two" style="margin-top: 1rem">
+          <article class="card placeholder-card">
+            <span class="tag">Follow-up test</span>
+            <h3>Can people organize their keepers?</h3>
+            <p>Test an album or collection flow after review. Observe whether people can find the kept photos, understand the destination, and complete the task without help.</p>
+          </article>
+          <article class="card placeholder-card">
+            <span class="tag">Follow-up test</span>
+            <h3>Does review hand off clearly?</h3>
+            <p>Test whether people know what to do after the final swipe. Ask them to find, save, or organize the keepers, and note what next step they expect.</p>
           </article>
         </div>
       </section>
