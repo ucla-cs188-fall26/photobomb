@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2ec">
+    <meta name="description" content="Photo Bomb is an explainable, user-controlled photo cleanup prototype shaped by interviews and iterative design.">
+    <title>Photo Bomb — Keep the moments, lose the clutter</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #20211f;
+        --muted: #65675f;
+        --paper: #f5f2ec;
+        --card: #fffefa;
+        --line: #dedbd2;
+        --green: #355d4b;
+        --lime: #d3ef75;
+        --orange: #e27e58;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--paper); color: var(--ink); }
+      a { color: inherit; }
+      img { display: block; max-width: 100%; }
+      .skip-link {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 5;
+        transform: translateY(-180%);
+        border-radius: 999px;
+        background: var(--card);
+        padding: 0.7rem 1rem;
+      }
+      .skip-link:focus { transform: translateY(0); }
+      .shell { width: min(1120px, calc(100% - 2.5rem)); margin: 0 auto; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 850; text-decoration: none; }
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--green);
+        color: var(--lime);
+        font-size: 1.1rem;
+      }
+      .nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1.15rem; }
+      .nav a { color: var(--muted); font-size: 0.83rem; font-weight: 700; text-decoration: none; }
+      .nav a:hover, .nav a:focus-visible { color: var(--green); text-decoration: underline; text-underline-offset: 4px; }
+      main { padding-bottom: 5rem; }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        align-items: center;
+        gap: clamp(2rem, 7vw, 6rem);
+        padding: clamp(4rem, 10vw, 8rem) 0 5rem;
+      }
+      .eyebrow { margin: 0 0 1rem; color: var(--green); font-size: 0.76rem; font-weight: 850; letter-spacing: 0.13em; text-transform: uppercase; }
+      h1, h2, h3, p { overflow-wrap: anywhere; }
+      h1 { max-width: 720px; margin: 0; font-size: clamp(3.2rem, 8vw, 6.8rem); letter-spacing: -0.075em; line-height: 0.92; }
+      .hero-copy { max-width: 590px; margin: 1.5rem 0 0; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.8rem; }
+      .button {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        border: 1px solid var(--green);
+        border-radius: 999px;
+        background: var(--green);
+        padding: 0.7rem 1.1rem;
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .button.secondary { background: transparent; color: var(--green); }
+      .button:hover { filter: brightness(1.1); }
+      .hero-art {
+        position: relative;
+        min-height: 340px;
+        overflow: hidden;
+        border-radius: 32px;
+        background:
+          radial-gradient(ellipse at 68% 28%, #e8bb84 0 5%, transparent 28%),
+          linear-gradient(145deg, #7d9783 0%, #355d4b 48%, #192c28 100%);
+        box-shadow: 0 24px 64px #26382c24;
+      }
+      .hero-art::before, .hero-art::after { position: absolute; content: ""; }
+      .hero-art::before {
+        right: -9%;
+        bottom: -30%;
+        width: 90%;
+        height: 80%;
+        transform: rotate(-17deg);
+        border-radius: 50% 50% 0 0;
+        background: #1d3831;
+      }
+      .hero-art::after {
+        top: 20%;
+        left: 12%;
+        width: 42%;
+        height: 52%;
+        transform: rotate(12deg);
+        border: 2px solid #ffffff8c;
+        border-radius: 180px 180px 18px 18px;
+        background: linear-gradient(140deg, #c0d0b040, #ffffff08);
+        box-shadow: 0 14px 40px #0e201f45;
+      }
+      .hero-sticker {
+        position: absolute;
+        right: 9%;
+        bottom: 12%;
+        z-index: 1;
+        max-width: 190px;
+        border: 1px solid #ffffff70;
+        border-radius: 16px;
+        background: #fffefaee;
+        padding: 0.9rem 1rem;
+        color: var(--ink);
+        font-size: 0.83rem;
+        font-weight: 800;
+        line-height: 1.4;
+        box-shadow: 0 10px 24px #17231d40;
+      }
+      .hero-sticker span { display: block; margin-bottom: 0.2rem; color: var(--green); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .section { padding: 4.5rem 0; border-top: 1px solid var(--line); }
+      .section-heading { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(260px, 1fr); align-items: end; gap: 2rem; margin-bottom: 2rem; }
+      .section-heading h2 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -0.065em; line-height: 0.98; }
+      .section-heading > p { max-width: 620px; margin: 0; color: var(--muted); line-height: 1.7; }
+      .grid { display: grid; gap: 1rem; }
+      .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--card);
+        padding: clamp(1.2rem, 3vw, 1.8rem);
+      }
+      .card h3 { margin: 0 0 0.7rem; font-size: 1.15rem; letter-spacing: -0.025em; }
+      .card p { margin: 0; color: var(--muted); line-height: 1.65; }
+      .quote-card { display: flex; min-height: 235px; flex-direction: column; justify-content: space-between; }
+      blockquote { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); font-weight: 720; letter-spacing: -0.04em; line-height: 1.35; }
+      .quote-note { margin-top: 1.3rem !important; color: var(--green) !important; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+      .research-note, .placeholder-note {
+        border-left: 4px solid var(--orange);
+        border-radius: 0 14px 14px 0;
+        background: #f2e7dc;
+        padding: 1rem 1.1rem;
+        color: #58483e;
+        line-height: 1.6;
+      }
+      .research-note { margin-top: 1rem; }
+      .goal-card { position: relative; min-height: 190px; overflow: hidden; }
+      .goal-number { display: block; margin-bottom: 1rem; color: var(--orange); font-size: 0.75rem; font-weight: 850; letter-spacing: 0.12em; }
+      .goal-card p { margin-top: 0.4rem; }
+      figure { margin: 0; }
+      .figure-card { overflow: hidden; padding: 0; }
+      .figure-card img { width: 100%; height: auto; background: #e8e4da; }
+      figcaption { padding: 1rem 1.2rem 1.2rem; color: var(--muted); font-size: 0.87rem; line-height: 1.55; }
+      figcaption strong { color: var(--ink); }
+      .figure-card.wide img { max-height: 470px; object-fit: contain; }
+      .prototype-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+      .prototype-legend div { border-radius: 14px; background: #e9e5dc; padding: 0.9rem; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
+      .prototype-legend b { display: block; margin-bottom: 0.25rem; color: var(--ink); }
+      .step-list { display: grid; gap: 0.8rem; counter-reset: step; }
+      .step {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        align-items: start;
+        gap: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+        padding: 1.1rem;
+      }
+      .step::before {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--green);
+        color: white;
+        content: counter(step);
+        counter-increment: step;
+        font-weight: 850;
+      }
+      .step h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+      .step p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+      .video-placeholder {
+        display: grid;
+        min-height: 280px;
+        place-items: center;
+        border: 2px dashed #9a9b91;
+        border-radius: 24px;
+        background:
+          linear-gradient(#f5f2ecdd, #f5f2ecdd),
+          repeating-linear-gradient(135deg, #dfdacf 0 12px, #f8f6f0 12px 24px);
+        padding: 2rem;
+        text-align: center;
+      }
+      .play-mark {
+        display: grid;
+        width: 64px;
+        height: 64px;
+        place-items: center;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        background: var(--green);
+        color: white;
+        font-size: 1.5rem;
+      }
+      .video-placeholder h3 { margin: 0 0 0.5rem; }
+      .video-placeholder p { max-width: 520px; margin: 0; color: var(--muted); line-height: 1.6; }
+      .tag {
+        display: inline-flex;
+        width: fit-content;
+        border: 1px solid #b2b4a9;
+        border-radius: 999px;
+        padding: 0.3rem 0.65rem;
+        color: var(--green);
+        font-size: 0.68rem;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .placeholder-card { border-style: dashed; }
+      .placeholder-card .tag { margin-bottom: 1rem; border-color: #d2a17f; color: #8b4e31; }
+      .placeholder-card p + p { margin-top: 0.75rem; }
+      .limitation { background: var(--green); color: white; }
+      .limitation h3 { color: white; }
+      .limitation p { color: #e2e8de; }
+      .footer {
+        border-top: 1px solid var(--line);
+        padding: 2rem 0 3rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.7;
+      }
+      .footer strong { color: var(--ink); }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.7rem; }
+      .footer a { color: var(--green); font-weight: 750; }
+      :focus-visible { outline: 3px solid #d0603d; outline-offset: 3px; }
+
+      @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; padding-top: 4rem; }
+        .hero-art { min-height: 270px; }
+        .section-heading { grid-template-columns: 1fr; gap: 0.8rem; }
+        .grid.three { grid-template-columns: 1fr; }
+        .goal-card { min-height: 0; }
+      }
+      @media (max-width: 560px) {
+        .shell { width: min(100% - 1.5rem, 1120px); }
+        .topbar { align-items: flex-start; flex-direction: column; justify-content: center; gap: 0.6rem; padding: 1rem 0; }
+        .nav { justify-content: flex-start; gap: 0.9rem; }
+        .nav a { font-size: 0.75rem; }
+        .grid.two { grid-template-columns: 1fr; }
+        .prototype-legend { grid-template-columns: 1fr; }
+        .section { padding: 3.5rem 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell topbar">
+      <a class="brand" href="#top" aria-label="Photo Bomb home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Photo Bomb</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#research">Research</a>
+        <a href="#process">Design process</a>
+        <a href="#prototype">Prototype</a>
+        <a href="#testing">Usability</a>
+      </nav>
+    </header>
+
+    <main id="main" class="shell">
+      <section id="top" class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">A photo cleanup concept built around trust</p>
+          <h1 id="page-title">Keep the moments.<br>Lose the clutter.</h1>
+          <p class="hero-copy">
+            Photo libraries fill up with near-duplicates and shots that do not quite capture the moment.
+            Photo Bomb helps people find candidates to clean up, explains why each one was flagged, and
+            leaves every keep-or-delete decision to the person who took the photo.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#prototype">Explore the prototype <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#research">How we got here</a>
+          </div>
+        </div>
+        <div class="hero-art" role="img" aria-label="Abstract forest-inspired photo card representing a personal photo library">
+          <div class="hero-sticker"><span>Photo Bomb</span>Suggestions, not automatic deletion.</div>
+        </div>
+      </section>
+
+      <section id="problem" class="section" aria-labelledby="problem-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The problem</p>
+            <h2 id="problem-title">Sorting takes time.<br>Deleting takes trust.</h2>
+          </div>
+          <p>
+            People may take dozens of photos to preserve one event, then postpone sorting because the
+            library feels overwhelming. A tool that silently chooses what to remove risks deleting
+            something meaningful. Our design treats automation as a second set of eyes—not a replacement
+            for the person making the call.
+          </p>
+        </div>
+        <div class="grid three">
+          <article class="card">
+            <span class="goal-number">01 / VOLUME</span>
+            <h3>A lot to review</h3>
+            <p>A trip can produce a large burst of photos, making even enjoyable editing feel like a daunting backlog.</p>
+          </article>
+          <article class="card">
+            <span class="goal-number">02 / JUDGMENT</span>
+            <h3>“Best” is personal</h3>
+            <p>Lighting, color, expression, pose, and the moment itself all shape which image someone prefers.</p>
+          </article>
+          <article class="card">
+            <span class="goal-number">03 / CONTROL</span>
+            <h3>Help, not autopilot</h3>
+            <p>People want tedious comparisons surfaced for them, while keeping control over their style and their photos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="research" class="section" aria-labelledby="research-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">User research</p>
+            <h2 id="research-title">Personal standards.<br>Shared friction.</h2>
+          </div>
+          <p>
+            We interviewed five young adults who use social media frequently about how they manage and
+            delete photos. The notes below are selected themes, not a claim that every participant had the
+            same habits.
+          </p>
+        </div>
+        <div class="grid two">
+          <article class="card quote-card">
+            <blockquote>“After a trip I can have close to a hundred photos. I like going through them, but the volume can feel intimidating.”</blockquote>
+            <p class="quote-note">Illustrative reconstruction from interview notes · not verbatim</p>
+          </article>
+          <article class="card quote-card">
+            <blockquote>“I get a lot of photos from other people. Sorting feels like a hassle, and I care about keeping the best-quality one.”</blockquote>
+            <p class="quote-note">Illustrative reconstruction from interview notes · not verbatim</p>
+          </article>
+          <article class="card">
+            <h3>How people judge a photo</h3>
+            <p>One participant described looking at lighting, color, expressions, and poses to decide whether an image captures the moment—and avoiding similar photos in a post.</p>
+          </article>
+          <article class="card">
+            <h3>Why personal control matters</h3>
+            <p>Another participant emphasized that the “best” image is subjective: tools should let people choose their criteria instead of imposing one universal quality score.</p>
+          </article>
+        </div>
+        <div class="research-note">
+          <strong>Quote note:</strong> The two quote-style statements are editorial reconstructions from the interview summaries provided by the team. They are intentionally labeled as non-verbatim and should not be presented as exact transcripts.
+        </div>
+      </section>
+
+      <section id="goals" class="section" aria-labelledby="goals-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Design goals</p>
+            <h2 id="goals-title">Make help feel<br>safe and personal.</h2>
+          </div>
+          <p>Each goal shaped a concrete part of the prototype. These are design intentions and implemented features—not claims that user outcomes have been proven.</p>
+        </div>
+        <div class="grid three">
+          <article class="card goal-card">
+            <span class="goal-number">01</span>
+            <h3>Explainable suggestions</h3>
+            <p>Tap a review card to see why it was flagged and inspect its quality scores.</p>
+          </article>
+          <article class="card goal-card">
+            <span class="goal-number">02</span>
+            <h3>User control</h3>
+            <p>Swipe or use explicit keep/delete controls; the system recommends but does not choose for the user.</p>
+          </article>
+          <article class="card goal-card">
+            <span class="goal-number">03</span>
+            <h3>Safer cleanup</h3>
+            <p>Decisions are staged for review. A user confirms before copies move to Photo Bomb’s Recently Deleted album.</p>
+          </article>
+          <article class="card goal-card">
+            <span class="goal-number">04</span>
+            <h3>Low effort</h3>
+            <p>Analyze a chosen set, review a focused deck, and undo recent decisions instead of comparing every image manually.</p>
+          </article>
+          <article class="card goal-card">
+            <span class="goal-number">05</span>
+            <h3>Personalization</h3>
+            <p>A preference quiz, written preferences, and swipe feedback can tune future suggestions.</p>
+          </article>
+          <article class="card goal-card">
+            <span class="goal-number">06</span>
+            <h3>Keep the user in charge</h3>
+            <p>Originals in the device photo library are not modified; this prototype works with uploaded or demo copies.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="process" class="section" aria-labelledby="process-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Sketches & storyboards</p>
+            <h2 id="process-title">From preferences<br>to a confident choice.</h2>
+          </div>
+          <p>The storyboard traces the cleanup workflow: teach the app what matters, select a set, review candidates, understand a flag, and decide what to keep.</p>
+        </div>
+        <figure class="card figure-card wide">
+          <img src="assets/cleanup-storyboard.png" alt="Hand-drawn storyboard showing a preference quiz, photo selection, analysis, swipe review, and a completed cleanup summary.">
+          <figcaption><strong>Cleanup storyboard.</strong> The sequence connects preference setup to selection, analysis, card-by-card review, and a completion summary. The storyboard is a design sketch, not a recording of a usability test.</figcaption>
+        </figure>
+      </section>
+
+      <section id="parallel" class="section" aria-labelledby="parallel-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Parallel prototypes</p>
+            <h2 id="parallel-title">Compare without<br>losing the swipe.</h2>
+          </div>
+          <p>Feedback on our first prototype was that photos were hard to compare. We tested three ways to communicate a near-duplicate: a text note, a small suggested-keep thumbnail that expands, and both photos shown at once.</p>
+        </div>
+        <figure class="card figure-card wide">
+          <img src="assets/parallel-prototypes.jpeg" alt="Side-by-side sketches of three duplicate comparison approaches: text note, expandable suggested-keep thumbnail, and two photos shown together.">
+          <figcaption><strong>Three comparison concepts.</strong> A uses a text note, B offers a small suggested-keep preview that can expand, and C shows both photos simultaneously. The team chose B because the current photo remains the clear subject of the swipe; C risked making it ambiguous which photo the decision applied to.</figcaption>
+        </figure>
+        <div class="prototype-legend" aria-label="Parallel prototype options">
+          <div><b>A · Text note</b>Lowest visual complexity, but asks the user to remember what the other image looks like.</div>
+          <div><b>B · Expandable preview · chosen</b>Offers a visual comparison on demand while keeping one decision photo prominent.</div>
+          <div><b>C · Both photos at once</b>Direct comparison, but the swipe target can become less obvious.</div>
+        </div>
+      </section>
+
+      <section id="prototype" class="section" aria-labelledby="prototype-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Core usage scenario</p>
+            <h2 id="prototype-title">A second opinion,<br>one photo at a time.</h2>
+          </div>
+          <p>Photo Bomb analyzes a selected set for blurry, dark, or duplicate images. The person reviews explanations and decides what happens next.</p>
+        </div>
+        <div class="grid two">
+          <div class="step-list" aria-label="Photo cleanup walkthrough">
+            <article class="step">
+              <div><h3>Select a photo set</h3><p>Choose the group you want to sort. This keeps the analysis focused on the photos relevant to the task.</p></div>
+            </article>
+            <article class="step">
+              <div><h3>Analyze the selection</h3><p>The app scores sharpness and exposure, and groups likely duplicates to surface candidates for review.</p></div>
+            </article>
+            <article class="step">
+              <div><h3>Check the explanation</h3><p>Tap a card to see its reasons and scores. For exact duplicates, use the expand icon to view the suggested keep photo.</p></div>
+            </article>
+            <article class="step">
+              <div><h3>Keep, delete, or undo</h3><p>Swipe or use the controls. Decisions remain staged until the user finishes and confirms.</p></div>
+            </article>
+            <article class="step">
+              <div><h3>Restore if needed</h3><p>Confirmed copies go to Photo Bomb’s Recently Deleted album, where they can be restored or permanently removed.</p></div>
+            </article>
+          </div>
+          <aside class="card limitation">
+            <span class="goal-number" style="color: var(--lime)">Prototype boundaries</span>
+            <h3>This is a local web prototype</h3>
+            <p>It analyzes demo photos or photos a user uploads. It does not connect to a device’s photo library or alter the originals. Deletion is simulated within Photo Bomb’s own stored copies and is confirmed by the user.</p>
+            <p style="margin-top: 1rem">The chosen B concept appears for exact duplicates as an expand control and suggested-keep photo modal. The prototype does not provide a persistent side-by-side comparison mode.</p>
+          </aside>
+        </div>
+        <div class="grid two" style="margin-top: 1rem">
+          <article class="card">
+            <span class="goal-number">SECOND SCENARIO / FIND YOUR PICKS</span>
+            <h3>Choose photos for a purpose</h3>
+            <p>Select a set, describe what you need—such as the best-looking photos for a travel post—and choose a shortlist size. Photo Bomb ranks the selected photos using visual relevance, photo quality, and saved preferences, then shows the resulting picks. Unlike cleanup, this scenario helps someone decide what to use, not what to remove.</p>
+          </article>
+          <article class="card">
+            <span class="goal-number">WHY IT HELPS</span>
+            <h3>Less scanning, more intentional choice</h3>
+            <p>A prompt lets people express the occasion or mood they care about; a shortlist narrows a large set to a manageable group. The user still chooses which images to use, and can change the prompt or preferences for another pass.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="demo" class="section" aria-labelledby="demo-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Demo video</p>
+            <h2 id="demo-title">See the flow<br>in action.</h2>
+          </div>
+          <p>Walk through the cleanup scenario: select photos, analyze, inspect an explanation, compare an exact duplicate, and make a reversible decision.</p>
+        </div>
+        <div class="video-placeholder" role="note" aria-label="Video placeholder">
+          <div>
+            <span class="play-mark" aria-hidden="true">▶</span>
+            <h3>Video placeholder · target length about 2 minutes</h3>
+            <p>Replace this panel with the team’s recorded demo. Show the goal, the action at each step, and how each action helps the user finish photo cleanup while staying in control.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="testing" class="section" aria-labelledby="testing-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Usability findings & next steps</p>
+            <h2 id="testing-title">Test the assumptions.<br>Then improve the flow.</h2>
+          </div>
+          <p>The observations below are planning placeholders, not results from completed usability sessions. Replace them with what participants actually did, said, and struggled with.</p>
+        </div>
+        <div class="placeholder-note">
+          <strong>Draft placeholders — validate before presenting as findings.</strong> These examples are plausible questions to investigate, not observed participant behavior.
+        </div>
+        <div class="grid three" style="margin-top: 1rem">
+          <article class="card placeholder-card">
+            <span class="tag">Placeholder · validate</span>
+            <h3>Finding the next step</h3>
+            <p><strong>Possible observation:</strong> A participant may select photos successfully but pause at the sparkle button because its purpose is not immediately clear.</p>
+            <p><strong>What to record:</strong> Whether they find Analyze without prompting, time to first analysis, and what label or cue they expected.</p>
+          </article>
+          <article class="card placeholder-card">
+            <span class="tag">Placeholder · validate</span>
+            <h3>Understanding a duplicate</h3>
+            <p><strong>Possible observation:</strong> A participant may want to see the suggested keep image before deciding whether to delete the current one.</p>
+            <p><strong>What to record:</strong> Whether they notice the expand icon, open the photo modal, and correctly identify which photo the swipe affects.</p>
+          </article>
+          <article class="card placeholder-card">
+            <span class="tag">Placeholder · validate</span>
+            <h3>Trusting the decision</h3>
+            <p><strong>Possible observation:</strong> Explanations and a final confirmation may help users feel safer, while unfamiliar score labels may need simpler wording.</p>
+            <p><strong>What to record:</strong> Which reasons they inspect, confidence before confirming, and whether they expect device originals to change.</p>
+          </article>
+        </div>
+        <div class="grid three" style="margin-top: 1rem">
+          <article class="card">
+            <h3>Explore pair mode</h3>
+            <p>Test an explicit two-photo comparison for users who want to inspect a near-duplicate pair directly.</p>
+          </article>
+          <article class="card">
+            <h3>Broaden visual signals</h3>
+            <p>Investigate composition and face-related analysis only with careful user controls and clear explanations.</p>
+          </article>
+          <article class="card">
+            <h3>Connect to photo libraries</h3>
+            <p>Explore a real library integration with permission, privacy, and recovery safeguards before changing originals.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="run" class="section" aria-labelledby="run-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Try the system</p>
+            <h2 id="run-title">Run it locally.</h2>
+          </div>
+          <p>Photo Bomb uses a local FastAPI backend and a React/Vite frontend. Follow the repository README for requirements, backend setup, prompt-model download, and frontend startup.</p>
+        </div>
+        <div class="card">
+          <h3>Installation and final system submission</h3>
+          <p>Start with the <a href="https://github.com/ucla-cs188-fall26/photobomb#requirements">README installation instructions</a>. The final system code reference is <strong>branch <code>main</code></strong>, <a href="https://github.com/ucla-cs188-fall26/photobomb/commit/e1629a9ffa594421d80206a3a9638d0204120f95"><code>e1629a9ffa594421d80206a3a9638d0204120f95</code></a>. Update this reference if the final submitted code changes.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <strong>Photo Bomb</strong> · A user-controlled photo cleanup prototype.
+      <div class="footer-links">
+        <a href="https://github.com/ucla-cs188-fall26/photobomb">Source repository</a>
+        <a href="https://github.com/ucla-cs188-fall26/photobomb/blob/main/README.md">Setup guide</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

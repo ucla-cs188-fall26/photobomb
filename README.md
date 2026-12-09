@@ -2,6 +2,8 @@
 
 A mobile-first web prototype that helps you narrow a large set of photos down to the ones you care about. You pick some photos, tap the sparkle button, and the app suggests photos to delete (blurry, too dark, near-duplicates). You swipe to keep or delete each one and tap a card to see why it was suggested.
 
+[Project story and design process](https://ucla-cs188-fall26.github.io/photobomb/)
+
 The backend ranks photos by sharpness, exposure, and duplicate grouping. Quiz answers and swipes update a participant's preferences. The website sends uploaded photos to the local backend and displays the real results.
 
 **Photo Bomb manages app copies.** You can move them to Recently Deleted, restore them, or permanently remove the stored images from Photo Bomb. Use your device’s photo library to manage the originals.
@@ -100,7 +102,7 @@ Vite forwards `/api` requests to `http://127.0.0.1:8000`. Set `PHOTO_BOMB_API_TA
 
 ## Final submission
 
-The final system submission is on branch `main`, commit `30c7b0d37a4f2b0e43655a5d8ad55a998129c107`.
+The final system submission is on branch `main`, commit `e1629a9ffa594421d80206a3a9638d0204120f95`.
 
 ## Team
 
