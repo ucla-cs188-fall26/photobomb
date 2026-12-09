@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f2ec">
+    <meta name="theme-color" content="#f2f7fc">
     <meta name="description" content="Photo Bomb is an explainable, user-controlled photo cleanup prototype shaped by interviews and iterative design.">
     <title>Photo Bomb — Keep the moments, lose the clutter</title>
     <style>
       :root {
         color-scheme: light;
-        --ink: #20211f;
-        --muted: #65675f;
-        --paper: #f5f2ec;
-        --card: #fffefa;
-        --line: #dedbd2;
-        --green: #355d4b;
-        --lime: #d3ef75;
-        --orange: #e27e58;
+        --ink: #17243b;
+        --muted: #586981;
+        --paper: #f2f7fc;
+        --card: #ffffff;
+        --line: #d6e1ef;
+        --blue: #285d9b;
+        --ice: #c9e6ff;
+        --sky: #69a9e8;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
@@ -55,13 +55,13 @@
         height: 34px;
         place-items: center;
         border-radius: 11px;
-        background: var(--green);
-        color: var(--lime);
+        background: var(--blue);
+        color: var(--ice);
         font-size: 1.1rem;
       }
       .nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1.15rem; }
       .nav a { color: var(--muted); font-size: 0.83rem; font-weight: 700; text-decoration: none; }
-      .nav a:hover, .nav a:focus-visible { color: var(--green); text-decoration: underline; text-underline-offset: 4px; }
+      .nav a:hover, .nav a:focus-visible { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
       main { padding-bottom: 5rem; }
       .hero {
         display: grid;
@@ -70,7 +70,7 @@
         gap: clamp(2rem, 7vw, 6rem);
         padding: clamp(4rem, 10vw, 8rem) 0 5rem;
       }
-      .eyebrow { margin: 0 0 1rem; color: var(--green); font-size: 0.76rem; font-weight: 850; letter-spacing: 0.13em; text-transform: uppercase; }
+      .eyebrow { margin: 0 0 1rem; color: var(--blue); font-size: 0.76rem; font-weight: 850; letter-spacing: 0.13em; text-transform: uppercase; }
       h1, h2, h3, p { overflow-wrap: anywhere; }
       h1 { max-width: 720px; margin: 0; font-size: clamp(3.2rem, 8vw, 6.8rem); letter-spacing: -0.075em; line-height: 0.92; }
       .hero-copy { max-width: 590px; margin: 1.5rem 0 0; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; }
@@ -81,16 +81,16 @@
         align-items: center;
         justify-content: center;
         gap: 0.55rem;
-        border: 1px solid var(--green);
+        border: 1px solid var(--blue);
         border-radius: 999px;
-        background: var(--green);
+        background: var(--blue);
         padding: 0.7rem 1.1rem;
         color: white;
         font-size: 0.9rem;
         font-weight: 800;
         text-decoration: none;
       }
-      .button.secondary { background: transparent; color: var(--green); }
+      .button.secondary { background: transparent; color: var(--blue); }
       .button:hover { filter: brightness(1.1); }
       .hero-art {
         position: relative;
@@ -98,9 +98,9 @@
         overflow: hidden;
         border-radius: 32px;
         background:
-          radial-gradient(ellipse at 68% 28%, #e8bb84 0 5%, transparent 28%),
-          linear-gradient(145deg, #7d9783 0%, #355d4b 48%, #192c28 100%);
-        box-shadow: 0 24px 64px #26382c24;
+          radial-gradient(ellipse at 68% 28%, #d2eaff 0 5%, transparent 28%),
+          linear-gradient(145deg, #8fc1eb 0%, #356fae 48%, #172f54 100%);
+        box-shadow: 0 24px 64px #203d6424;
       }
       .hero-art::before, .hero-art::after { position: absolute; content: ""; }
       .hero-art::before {
@@ -110,7 +110,7 @@
         height: 80%;
         transform: rotate(-17deg);
         border-radius: 50% 50% 0 0;
-        background: #1d3831;
+        background: #1d3e6c;
       }
       .hero-art::after {
         top: 20%;
@@ -120,8 +120,8 @@
         transform: rotate(12deg);
         border: 2px solid #ffffff8c;
         border-radius: 180px 180px 18px 18px;
-        background: linear-gradient(140deg, #c0d0b040, #ffffff08);
-        box-shadow: 0 14px 40px #0e201f45;
+        background: linear-gradient(140deg, #c7e4ff55, #ffffff08);
+        box-shadow: 0 14px 40px #10274645;
       }
       .hero-sticker {
         position: absolute;
@@ -131,15 +131,15 @@
         max-width: 190px;
         border: 1px solid #ffffff70;
         border-radius: 16px;
-        background: #fffefaee;
+        background: #ffffffee;
         padding: 0.9rem 1rem;
         color: var(--ink);
         font-size: 0.83rem;
         font-weight: 800;
         line-height: 1.4;
-        box-shadow: 0 10px 24px #17231d40;
+        box-shadow: 0 10px 24px #172b4640;
       }
-      .hero-sticker span { display: block; margin-bottom: 0.2rem; color: var(--green); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .hero-sticker span { display: block; margin-bottom: 0.2rem; color: var(--blue); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
       .section { padding: 4.5rem 0; border-top: 1px solid var(--line); }
       .section-heading { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(260px, 1fr); align-items: end; gap: 2rem; margin-bottom: 2rem; }
       .section-heading h2 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -0.065em; line-height: 0.98; }
@@ -157,27 +157,27 @@
       .card p { margin: 0; color: var(--muted); line-height: 1.65; }
       .quote-card { display: flex; min-height: 235px; flex-direction: column; justify-content: space-between; }
       blockquote { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); font-weight: 720; letter-spacing: -0.04em; line-height: 1.35; }
-      .quote-note { margin-top: 1.3rem !important; color: var(--green) !important; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+      .quote-note { margin-top: 1.3rem !important; color: var(--blue) !important; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
       .research-note, .placeholder-note {
-        border-left: 4px solid var(--orange);
+        border-left: 4px solid var(--sky);
         border-radius: 0 14px 14px 0;
-        background: #f2e7dc;
+        background: #e6f0fb;
         padding: 1rem 1.1rem;
-        color: #58483e;
+        color: #334d6b;
         line-height: 1.6;
       }
       .research-note { margin-top: 1rem; }
       .goal-card { position: relative; min-height: 190px; overflow: hidden; }
-      .goal-number { display: block; margin-bottom: 1rem; color: var(--orange); font-size: 0.75rem; font-weight: 850; letter-spacing: 0.12em; }
+      .goal-number { display: block; margin-bottom: 1rem; color: var(--sky); font-size: 0.75rem; font-weight: 850; letter-spacing: 0.12em; }
       .goal-card p { margin-top: 0.4rem; }
       figure { margin: 0; }
       .figure-card { overflow: hidden; padding: 0; }
-      .figure-card img { width: 100%; height: auto; background: #e8e4da; }
+      .figure-card img { width: 100%; height: auto; background: #e5eef8; }
       figcaption { padding: 1rem 1.2rem 1.2rem; color: var(--muted); font-size: 0.87rem; line-height: 1.55; }
       figcaption strong { color: var(--ink); }
       .figure-card.wide img { max-height: 470px; object-fit: contain; }
       .prototype-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-      .prototype-legend div { border-radius: 14px; background: #e9e5dc; padding: 0.9rem; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
+      .prototype-legend div { border-radius: 14px; background: #e4edf7; padding: 0.9rem; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
       .prototype-legend b { display: block; margin-bottom: 0.25rem; color: var(--ink); }
       .step-list { display: grid; gap: 0.8rem; counter-reset: step; }
       .step {
@@ -196,7 +196,7 @@
         height: 40px;
         place-items: center;
         border-radius: 50%;
-        background: var(--green);
+        background: var(--blue);
         color: white;
         content: counter(step);
         counter-increment: step;
@@ -208,11 +208,11 @@
         display: grid;
         min-height: 280px;
         place-items: center;
-        border: 2px dashed #9a9b91;
+        border: 2px dashed #94a9c2;
         border-radius: 24px;
         background:
-          linear-gradient(#f5f2ecdd, #f5f2ecdd),
-          repeating-linear-gradient(135deg, #dfdacf 0 12px, #f8f6f0 12px 24px);
+          linear-gradient(#f2f7fcee, #f2f7fcee),
+          repeating-linear-gradient(135deg, #dce8f5 0 12px, #f7faff 12px 24px);
         padding: 2rem;
         text-align: center;
       }
@@ -223,7 +223,7 @@
         place-items: center;
         margin: 0 auto 1rem;
         border-radius: 50%;
-        background: var(--green);
+        background: var(--blue);
         color: white;
         font-size: 1.5rem;
       }
@@ -232,21 +232,21 @@
       .tag {
         display: inline-flex;
         width: fit-content;
-        border: 1px solid #b2b4a9;
+        border: 1px solid #aebfd3;
         border-radius: 999px;
         padding: 0.3rem 0.65rem;
-        color: var(--green);
+        color: var(--blue);
         font-size: 0.68rem;
         font-weight: 850;
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
       .placeholder-card { border-style: dashed; }
-      .placeholder-card .tag { margin-bottom: 1rem; border-color: #d2a17f; color: #8b4e31; }
+      .placeholder-card .tag { margin-bottom: 1rem; border-color: #87add4; color: #285d9b; }
       .placeholder-card p + p { margin-top: 0.75rem; }
-      .limitation { background: var(--green); color: white; }
+      .limitation { background: var(--blue); color: white; }
       .limitation h3 { color: white; }
-      .limitation p { color: #e2e8de; }
+      .limitation p { color: #e0edfb; }
       .footer {
         border-top: 1px solid var(--line);
         padding: 2rem 0 3rem;
@@ -256,8 +256,8 @@
       }
       .footer strong { color: var(--ink); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.7rem; }
-      .footer a { color: var(--green); font-weight: 750; }
-      :focus-visible { outline: 3px solid #d0603d; outline-offset: 3px; }
+      .footer a { color: var(--blue); font-weight: 750; }
+      :focus-visible { outline: 3px solid #4d94d6; outline-offset: 3px; }
 
       @media (max-width: 760px) {
         .hero { grid-template-columns: 1fr; padding-top: 4rem; }
@@ -479,7 +479,7 @@
             </article>
           </div>
           <aside class="card limitation">
-            <span class="goal-number" style="color: var(--lime)">Prototype boundaries</span>
+            <span class="goal-number" style="color: var(--ice)">Prototype boundaries</span>
             <h3>This is a local web prototype</h3>
             <p>It analyzes demo photos or photos a user uploads. It does not connect to a device’s photo library or alter the originals. Deletion is simulated within Photo Bomb’s own stored copies and is confirmed by the user.</p>
             <p style="margin-top: 1rem">The chosen B concept appears for exact duplicates as an expand control and suggested-keep photo modal. The prototype does not provide a persistent side-by-side comparison mode.</p>
