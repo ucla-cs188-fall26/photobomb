@@ -1,5 +1,9 @@
 # Photo Bomb
 
+<p align="center">
+  <img src="docs/assets/2.png" alt="Photo Bomb logo" width="160">
+</p>
+
 A mobile-first web prototype that helps you narrow a large set of photos down to the ones you care about. You pick some photos, tap the sparkle button, and the app suggests photos to delete (blurry, too dark, near-duplicates). You swipe to keep or delete each one and tap a card to see why it was suggested.
 
 [Project story and design process](https://ucla-cs188-fall26.github.io/photobomb/)
