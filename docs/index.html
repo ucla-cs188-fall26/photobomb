@@ -195,31 +195,15 @@
       }
       .step h3 { margin: 0 0 0.3rem; font-size: 1rem; }
       .step p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
-      .video-placeholder {
-        display: grid;
-        min-height: 280px;
-        place-items: center;
-        border: 2px dashed #b6b6bc;
+      .demo-video {
+        display: block;
+        width: 100%;
+        max-height: 720px;
+        border: 1px solid var(--line);
         border-radius: 24px;
-        background:
-          linear-gradient(#f5f5f7ee, #f5f5f7ee),
-          repeating-linear-gradient(135deg, #e7e7e9 0 12px, #fafafa 12px 24px);
-        padding: 2rem;
-        text-align: center;
+        background: #000;
+        box-shadow: 0 20px 50px #26334218;
       }
-      .play-mark {
-        display: grid;
-        width: 64px;
-        height: 64px;
-        place-items: center;
-        margin: 0 auto 1rem;
-        border-radius: 50%;
-        background: var(--blue);
-        color: white;
-        font-size: 1.5rem;
-      }
-      .video-placeholder h3 { margin: 0 0 0.5rem; }
-      .video-placeholder p { max-width: 520px; margin: 0; color: var(--muted); line-height: 1.6; }
       .tag {
         display: inline-flex;
         width: fit-content;
@@ -283,6 +267,7 @@
         <a href="#process">Design process</a>
         <a href="#prototype">Prototype</a>
         <a href="#testing">Usability</a>
+        <a href="#demo">Demo</a>
       </nav>
     </header>
 
@@ -498,13 +483,12 @@
           </div>
           <p>Walk through the cleanup scenario: select photos, analyze, inspect an explanation, compare an exact duplicate, and make a reversible decision.</p>
         </div>
-        <div class="video-placeholder" role="note" aria-label="Video placeholder">
-          <div>
-            <span class="play-mark" aria-hidden="true">▶</span>
-            <h3>Video placeholder · target length about 2 minutes</h3>
-            <p>Replace this panel with the team’s recorded demo. Show the goal, the action at each step, and how each action helps the user finish photo cleanup while staying in control.</p>
-          </div>
-        </div>
+        <video class="demo-video" controls preload="metadata" aria-label="Photo Bomb prototype walkthrough">
+          <source src="assets/Walkthrough.webm" type="video/webm">
+          <source src="assets/Walkthrough.mp4" type="video/mp4">
+          <source src="assets/Walkthrough.mov" type="video/quicktime">
+          Your browser does not support embedded video. <a href="assets/Walkthrough.mp4">Download the walkthrough video</a>.
+        </video>
       </section>
 
       <section id="testing" class="section" aria-labelledby="testing-title">
