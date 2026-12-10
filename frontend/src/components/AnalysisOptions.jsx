@@ -68,11 +68,13 @@ export default function AnalysisOptions({ selectedCount, previous, preferenceNot
               max={selectedCount}
               step={1}
               required
+              aria-describedby="shortlist-count-help"
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               className="w-20 rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-[16px] text-white focus-visible:outline-2 focus-visible:outline-[#82b9ff]"
             />
           </div>
+          <p id="shortlist-count-help" className="m-0 text-[12px] text-white/60">Similar photos share one spot in the shortlist.</p>
         </fieldset>
 
         {error && <p role="alert" className="m-0 mt-4 text-[13px] text-red-300">{error}</p>}

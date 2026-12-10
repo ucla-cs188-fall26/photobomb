@@ -12,7 +12,8 @@ from pillow_heif import register_heif_opener
 from prompting import DEFAULT_SHORTLIST_COUNT, PhotoPrompt
 
 
-ALGORITHM_VERSION = "1.0.0"
+ALGORITHM_VERSION = "1.1.0"
+PHOTO_FEATURE_VERSION = "1.0.0"
 MAX_CLUSTER_SIZE = 12
 MAX_IMAGE_PIXELS = 50_000_000
 MAX_PHOTOS = 100
@@ -122,18 +123,17 @@ def duplicate_groups(photos):
             index = parents[index]
         return index
 
-    def merge(left, right):
+    def merge(left, right, *, exact=False):
         first, second = sorted((root(left), root(right)))
-        if first != second and sizes[first] + sizes[second] <= MAX_CLUSTER_SIZE:
+        if first != second and (exact or sizes[first] + sizes[second] <= MAX_CLUSTER_SIZE):
             parents[second] = first
             sizes[first] += sizes[second]
 
-    exact = defaultdict(list)
+    first_by_hash = {}
     for index, photo in enumerate(photos):
-        same_file = exact[photo["sha256"]]
-        for previous in same_file:
-            merge(previous, index)
-        same_file.append(index)
+        first = first_by_hash.setdefault(photo["sha256"], index)
+        if first != index:
+            merge(first, index, exact=True)
 
     for left, first in enumerate(photos):
         for right in range(left + 1, len(photos)):
@@ -163,7 +163,7 @@ def delete_probability(params, features):
     return 1 / (1 + exp(-logit))
 
 
-def explain(item, winner, params, features):
+def explain(item, keeper, params, features):
     scores = item["metrics"]
     contributions = []
     if features["w_sharp"] > 0 and params["w_sharp"] > 0:
@@ -184,13 +184,13 @@ def explain(item, winner, params, features):
                            f"target of {params['mu_target']:.2f}. Exposure scored "
                            f"{scores['exposure']:.2f} out of 1.",
         }))
-    if features["w_dup"] > 0 and params["w_dup"] > 0:
-        exact = item["sha256"] == winner["sha256"]
+    if features["w_dup"]:
+        exact = item["sha256"] == keeper["sha256"]
         contributions.append((params["w_dup"], {
             "code": "duplicate", "label": "Exact duplicate" if exact else "Near-duplicate",
             "scoreKeys": [],
-            "explanation": f"This matches {winner['filename']}. Its quality score is "
-                           f"{winner['q_score']:.2f} compared with {item['q_score']:.2f} here.",
+            "explanation": f"This matches {keeper['filename']}. Its quality score is "
+                           f"{keeper['q_score']:.2f} compared with {item['q_score']:.2f} here.",
         }))
     return [reason for _, reason in sorted(contributions, key=lambda item: -item[0])]
 
@@ -226,22 +226,30 @@ def rank(photos, params, *, prompt=None, relevance=None, shortlist_count=DEFAULT
         scored.sort(key=quality_key)
         winner = scored[0]
         keep_count = params["keep_per_cluster"]
-        for index, item in enumerate(scored):
-            duplicate = len(scored) > 1
+        exact_keepers = {}
+        for item in scored:
+            exact_keepers.setdefault(item["sha256"], item)
+        retained = {item["id"] for item in list(exact_keepers.values())[:keep_count or 1]}
+        duplicate_group = len(scored) > 1
+
+        for item in scored:
+            photo_id = item["id"]
+            match = exact_keepers[item["sha256"]]
+            keeper = match if match["id"] != photo_id else winner
             features = item["model_features"]
-            features["w_dup"] = int(duplicate and keep_count is not None and index >= keep_count)
+            features["w_dup"] = int(duplicate_group and keep_count is not None and photo_id not in retained)
             score = round(delete_probability(params, features), 4)
             protected = item["is_favorite"] or item["is_protected"] or (
-                duplicate and index < (keep_count or 1)
+                duplicate_group and photo_id in retained
             )
             entry = {
-                "photo_id": item["id"], "cluster_id": winner["id"],
-                "cluster_size": len(scored), "is_best": duplicate and index == 0,
-                "keeper_photo_id": winner["id"] if index else None,
+                "photo_id": photo_id, "cluster_id": winner["id"],
+                "cluster_size": len(scored), "is_best": duplicate_group and photo_id == winner["id"],
+                "keeper_photo_id": keeper["id"] if keeper["id"] != photo_id else None,
                 "q_score": item["q_score"], "d_score": score, "metrics": item["metrics"],
                 "confidence": "high" if score >= 0.75 else "medium" if score >= 0.60 else "low",
                 "model_features": features, "bytes": item["bytes"],
-                "reason_details": explain(item, winner, params, features),
+                "reason_details": explain(item, keeper, params, features),
                 "borderline": False,
             }
             entries.append((item, entry))
@@ -249,9 +257,10 @@ def rank(photos, params, *, prompt=None, relevance=None, shortlist_count=DEFAULT
                 eligible.append((item, entry))
 
     eligible.sort(key=lambda pair: (-pair[1]["d_score"], -pair[0]["bytes"], *stable_key(pair[0])))
-    deck = [entry for _, entry in eligible if entry["d_score"] >= params["tau"]]
+    deck = [entry for _, entry in eligible if entry["model_features"]["w_dup"] or entry["d_score"] >= params["tau"]]
     borderline = [entry for _, entry in eligible
-                  if round(params["tau"] - 0.10, 4) <= entry["d_score"] < params["tau"]]
+                  if not entry["model_features"]["w_dup"]
+                  and round(params["tau"] - 0.10, 4) <= entry["d_score"] < params["tau"]]
     for entry in borderline[9::10]:
         entry["borderline"] = True
         entry["confidence"] = "low"
@@ -259,7 +268,12 @@ def rank(photos, params, *, prompt=None, relevance=None, shortlist_count=DEFAULT
 
     ordered = sorted(entries, key=lambda pair: quality_key(pair[0]))
     ranked = [entry for _, entry in ordered]
-    matches = [entry for item, entry in ordered if prompt.matches(item["filename"])]
+    matches = []
+    matched_hashes = set()
+    for item, entry in ordered:
+        if item["sha256"] not in matched_hashes and prompt.matches(item["filename"]):
+            matches.append(entry)
+            matched_hashes.add(item["sha256"])
     if relevance or prompt.criteria:
         def shortlist_score(entry):
             quality = entry["q_score"]
@@ -271,13 +285,12 @@ def rank(photos, params, *, prompt=None, relevance=None, shortlist_count=DEFAULT
 
         matches.sort(key=shortlist_score, reverse=True)
     shortlist = []
-    seen = defaultdict(int)
-    cluster_limit = 1 if prompt.distinct else 2
+    seen = set()
     for entry in matches:
         cluster = entry["cluster_id"]
-        if seen[cluster] < cluster_limit:
+        if cluster not in seen:
             shortlist.append(entry["photo_id"])
-            seen[cluster] += 1
+            seen.add(cluster)
         if len(shortlist) == shortlist_count:
             break
     return {

@@ -57,7 +57,9 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(len(duplicate_groups([first, {**second, "taken_at": None, "dhash": "3f"}])), 1)
         self.assertEqual(len(duplicate_groups([first, {**second, "taken_at": 600, "sha256": "1"}])), 1)
         exact = [feature_row(i, checksum="same") for i in range(1, 15)]
-        self.assertEqual(sorted(map(len, duplicate_groups(exact))), [2, 12])
+        self.assertEqual(list(map(len, duplicate_groups(exact))), [14])
+        near = [feature_row(i, dhash=i) for i in range(1, 15)]
+        self.assertEqual(sorted(map(len, duplicate_groups(near))), [2, 12])
 
     def test_deterministic_deck_protects_winners_and_favorites(self):
         group = [feature_row(i, at=100, sharpness=0.35) for i in range(1, 4)]
@@ -68,12 +70,34 @@ class ScoringTests(unittest.TestCase):
         result = rank(photos, DEFAULT_PARAMS)
         self.assertEqual(json.dumps(result), json.dumps(rank(list(reversed(photos)), DEFAULT_PARAMS)))
         self.assertEqual(set(result["delete_candidates"]), {2, 4})
-        self.assertEqual(result["shortlist"], [1, 2, 4])
+        self.assertEqual(result["shortlist"], [1, 4])
         duplicate = next(photo for photo in result["photos"] if photo["photo_id"] == 2)
         self.assertEqual(duplicate["keeper_photo_id"], 1)
         self.assertEqual(duplicate["reason_details"][0]["code"], "duplicate")
         keep_two = rank(photos, {**DEFAULT_PARAMS, "keep_per_cluster": 2})
         self.assertEqual(keep_two["delete_candidates"], [4])
+
+    def test_clean_duplicates_are_reviewed_and_shortlist_picks_stay_distinct(self):
+        photos = [
+            feature_row(1, checksum="a", sharpness=1),
+            feature_row(2, checksum="a", sharpness=1),
+            feature_row(3, checksum="b", dhash=1, sharpness=1),
+            feature_row(4, checksum="c", dhash=2**64 - 1, sharpness=1),
+        ]
+        relevance = {1: 0.8, 2: 0.95, 3: 1.0, 4: 0.7}
+
+        result = rank(photos, DEFAULT_PARAMS, relevance=relevance, shortlist_count=4)
+        self.assertEqual(result["shortlist"], [3, 4])
+        self.assertEqual(set(result["delete_candidates"]), {2, 3})
+        entries = {entry["photo_id"]: entry for entry in result["photos"]}
+        self.assertTrue(all(entries[i]["d_score"] < DEFAULT_PARAMS["tau"] for i in (2, 3)))
+        self.assertEqual(entries[2]["keeper_photo_id"], 1)
+
+        keep_two = rank(photos, {**DEFAULT_PARAMS, "keep_per_cluster": 2})
+        self.assertEqual(keep_two["delete_candidates"], [2])
+        keep_all = rank(photos, {**DEFAULT_PARAMS, "keep_per_cluster": None})
+        self.assertEqual(keep_all["delete_candidates"], [])
+        self.assertEqual(keep_all["shortlist"], [1, 4])
 
 
 class APITests(unittest.TestCase):
@@ -128,7 +152,7 @@ class APITests(unittest.TestCase):
 
         self.assertEqual(self.client.put(f"{key}/study", json={"photo_ids": ids[:2], "ease_rating": 4}).status_code, 200)
         stats = self.client.get(f"{key}/metrics").json()
-        self.assertEqual(stats["recall_at_15"], 1)
+        self.assertEqual(stats["recall_at_15"], 0.5)
         self.assertEqual(stats["false_delete_rate"], 0.5)
         self.assertEqual(stats["median_ms_to_decide"], 900)
         self.assertEqual(stats["agreement_rate"], 0.5)
@@ -201,6 +225,7 @@ class APITests(unittest.TestCase):
         self.assertIn(duplicate, result["delete_candidates"])
         entries = {entry["photo_id"]: entry for entry in result["photos"]}
         self.assertEqual(entries[original]["cluster_id"], entries[duplicate]["cluster_id"])
+        self.assertEqual(len({entries[i]["cluster_id"] for i in result["shortlist"]}), 15)
 
     @unittest.skipUnless(prompt_model_ready(), "Run setup_prompt_model.py to install the local vision model")
     def test_prompt_controls_shortlist_size_order_and_filename_matches(self):
@@ -331,13 +356,16 @@ class APITests(unittest.TestCase):
         demo_url = f"{self.prefix}/photos/demo"
         photos = self.client.post(demo_url).json()["photos"]
         run = self.analyze([photo["id"] for photo in photos])
-        self.assertEqual(len(run["review_photo_ids"]), 1)
-        photo_id = run["review_photo_ids"][0]
+        photo_id, *remaining = run["review_photo_ids"]
         self.assertEqual(self.client.post(f"{self.prefix}/photos/trash", json={"photo_ids": [photo_id]}).status_code, 200)
         run_url = f"{self.prefix}/runs/{run['id']}"
         updated = self.client.get(run_url).json()
-        self.assertEqual(updated["review_photo_ids"], [])
-        self.assertEqual(updated["result"]["delete_candidates"], [photo_id])
+        self.assertEqual(updated["review_photo_ids"], remaining)
+        self.assertEqual(updated["result"]["delete_candidates"], run["review_photo_ids"])
+        for remaining_id in remaining:
+            self.assertEqual(self.client.post(f"{run_url}/decisions", json={
+                "photo_id": remaining_id, "action": "keep", "ms_to_decide": 100,
+            }).status_code, 200)
         self.assertEqual(self.client.post(f"{run_url}/confirm").status_code, 200)
         self.assertEqual(self.client.delete(f"{self.prefix}/photos/{photo_id}").status_code, 204)
         after = self.client.post(demo_url).json()["photos"]

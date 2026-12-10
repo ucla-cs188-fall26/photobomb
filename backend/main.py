@@ -13,7 +13,7 @@ from fastapi import APIRouter, FastAPI, File, HTTPException, Response, UploadFil
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
-from analysis import ALGORITHM_VERSION, MAX_PHOTOS, ingest, rank
+from analysis import ALGORITHM_VERSION, MAX_PHOTOS, PHOTO_FEATURE_VERSION, ingest, rank
 from database import (
     DEFAULT_PARAMS, PHOTO_FIELDS, apply_manual, connect, initialize, learn, profile,
     quiz_params, replay_profile, save_profile, timestamp,
@@ -166,7 +166,7 @@ def save_photos(db, session_id, decoded):
         db.execute(
             """INSERT INTO photo_features VALUES (:photo_id, :version, :lap_var_p90, :s_sharp,
                :mean_luma, :clip_lo, :clip_hi, :dhash)""",
-            {"photo_id": photo_id, "version": ALGORITHM_VERSION, **photo["features"]},
+            {"photo_id": photo_id, "version": PHOTO_FEATURE_VERSION, **photo["features"]},
         )
         rows.append(db.execute(
             f"SELECT {PHOTO_FIELDS} FROM photos p WHERE p.id = ?", (photo_id,),
@@ -429,7 +429,7 @@ def create_app(database_path=None):
                            f.clip_hi, f.dhash FROM photos p
                     JOIN photo_features f ON f.photo_id = p.id AND f.algo_version = ?
                     WHERE p.user_id = ? AND p.trashed_at IS NULL AND p.purged_at IS NULL AND p.id IN ({slots})""",
-                (ALGORITHM_VERSION, session_id, *photo_ids),
+                (PHOTO_FEATURE_VERSION, session_id, *photo_ids),
             ).fetchall()
             if len(rows) != len(photo_ids):
                 raise HTTPException(422, "Select photos from the current session library")

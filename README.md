@@ -89,7 +89,9 @@ Open the address Vite prints, usually [http://localhost:5173](http://localhost:5
 
 1. Complete or skip the preference quiz. An empty library starts with 30 demo photos, including the full original gallery and a duplicate copy for testing. Tap **Select**, then **Select all** to try them, or use **Add photos** to upload JPEGs or HEICs.
 2. Open **Preferences** to describe what you usually like. Your written preferences and quiz choices carry over between runs. Tap the blue sparkle button, choose a shortlist size, and describe what you want this time in your own words, such as `the best-looking photos for my travel Instagram post`.
-3. Tap **Analyze photos**, then open **Prompt picks** or **Best N**. The shortlist balances visual matches from the selected images with photo quality and your saved preferences. **Review** and **All scores** show cleanup suggestions and the measurements behind them.
+3. Tap **Analyze photos**. Cleanup suggestions open automatically in **Review Photos**, where **All scores** shows the measurements behind them. Return to the library to open **Prompt picks** or **Best N**. The shortlist balances visual matches from the selected images with photo quality and your saved preferences.
+
+   Each group of similar photos takes one spot in the shortlist, so you may get fewer picks than requested. Cleanup follows your quiz's retention choice. Exact copies share a single spot when counting how many versions to keep.
 4. Swipe or use the buttons to make decisions. Finish the review to confirm any moves to **Recently Deleted**. That album has a **Restore** action.
 5. To delete without analysis, choose **Select**, pick photos, and tap **Delete**. Open **Recently Deleted** and choose **Delete permanently** to remove a stored copy from Photo Bomb.
 

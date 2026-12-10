@@ -173,6 +173,7 @@ export default function Gallery({ quizPhotos }) {
       setAnalysisOpen(false)
       setSelectedIds(new Set())
       setSelecting(false)
+      if (nextRun.review_photo_ids.length > 0) setView('review')
     })
   }
 
@@ -277,7 +278,17 @@ export default function Gallery({ quizPhotos }) {
 
   if (view === 'shortlist' || view === 'trash') {
     const isTrash = view === 'trash'
-    const entries = isTrash ? trash : run.result.shortlist.filter((id) => libraryIds.has(id)).map((id) => photoById.get(id))
+    const seenGroups = new Set()
+    const seenHashes = new Set()
+    const entries = isTrash ? trash : run.result.shortlist.flatMap((id) => {
+      if (!libraryIds.has(id)) return []
+      const photo = photoById.get(id)
+      const group = results.get(id).cluster_id
+      if (seenGroups.has(group) || seenHashes.has(photo.sha256)) return []
+      seenGroups.add(group)
+      seenHashes.add(photo.sha256)
+      return [photo]
+    })
     return (
       <section className="flex min-h-0 flex-1 flex-col bg-[#111113] text-white">
         <header className="flex shrink-0 items-center gap-3 border-b border-white/10 p-5">
@@ -286,9 +297,10 @@ export default function Gallery({ quizPhotos }) {
           </button>
           <h1 className="m-0 text-[18px] font-semibold">{isTrash ? 'Recently Deleted' : shortlistTitle}</h1>
         </header>
-        {!isTrash && (usesText || entries.length < shortlistCount) && (
+        {!isTrash && (
           <div className="shrink-0 px-4 pt-3 text-[13px] text-white/70">
             <p className="m-0">{entries.length} of {shortlistCount} requested photos</p>
+            <p className="m-0 mt-1">{results.size} analyzed · one pick per group of similar photos</p>
             {run.result.prompt && <p className="m-0 mt-1 line-clamp-2 break-words">{run.result.prompt}</p>}
             {run.result.prompt_model && <p className="m-0 mt-1">Ranked by visual match and photo preferences</p>}
             {run.result.prompt_criteria?.length > 0 && <p className="m-0 mt-1 break-words">{run.result.prompt_criteria.join(' · ')}</p>}
@@ -373,7 +385,7 @@ export default function Gallery({ quizPhotos }) {
           {run && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="m-0 text-[13px] text-white/75">
-                {run.confirmed_at ? 'Review complete' : `${suggestionCount} suggested for cleanup`}
+                {run.confirmed_at ? 'Review complete' : suggestionCount > 0 ? `${suggestionCount} suggested for cleanup` : 'No photos suggested for deletion'}
               </p>
               <div className="flex gap-2">
                 {canReview && <button className={toolbarButton} type="button" disabled={Boolean(pending)} onClick={() => setView('review')}>{reviewQueue.length ? 'Review' : 'Finish review'}</button>}
